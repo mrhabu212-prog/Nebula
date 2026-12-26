@@ -1,0 +1,259 @@
+// =============================================
+//     * Coded By - DARK LMNx9 (Limon Hossain)
+//     * GitHub - https://github.com/LMNx9-JOHNY
+//     * WhatsApp - https://wa.me/19707808868
+//     * Telegram - https://t.me/x_LMNx9
+//     * Website - https://lmnx9.shop
+// =============================================
+// * Join Telegram Group : t.me/+6hZVa9jGrIY4ZDRl
+// =============================================
+
+const fs = require('fs');
+
+const UA = process.argv[2] || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36';
+const source = fs.readFileSync(0, 'utf8');
+
+globalThis.__goUserAgent = UA;
+globalThis.__goLocation = {
+  href: 'https://duck.ai/', origin: 'https://duck.ai', protocol: 'https:',
+  host: 'duck.ai', hostname: 'duck.ai', port: '', pathname: '/', search: '', hash: '',
+};
+
+function prelude() {
+  'use strict';
+
+  const userAgent = globalThis.__goUserAgent;
+
+  function TextEncoderShim() {}
+  TextEncoderShim.prototype.encode = function (value) {
+    const encoded = encodeURIComponent(String(value));
+    const bytes = [];
+    for (let i = 0; i < encoded.length; i++) {
+      if (encoded[i] === '%') { bytes.push(parseInt(encoded.slice(i + 1, i + 3), 16)); i += 2; }
+      else bytes.push(encoded.charCodeAt(i));
+    }
+    return new Uint8Array(bytes);
+  };
+
+  const nav = {
+    userAgent, platform: 'Win32', language: 'en-US', languages: ['en-US', 'en'],
+    cookieEnabled: true, onLine: true, hardwareConcurrency: 4, maxTouchPoints: 0,
+    vendor: 'Google Inc.', vendorSub: '', productSub: '20030107',
+    appCodeName: 'Mozilla', appName: 'Netscape', appVersion: userAgent,
+    product: 'Gecko', doNotTrack: null, webdriver: false, deviceMemory: 8,
+    mimeTypes: { length: 0, item: () => null, namedItem: () => null },
+    plugins: { length: 0, item: () => null, namedItem: () => null },
+    javaEnabled: () => false,
+  };
+
+  function NodeList(items) {
+    const vals = items || [];
+    for (let i = 0; i < vals.length; i++) this[i] = vals[i];
+    this.length = vals.length;
+  }
+  NodeList.prototype.item = function (i) { return this[i] || null; };
+  NodeList.prototype.forEach = function (fn) {
+    for (let i = 0; i < this.length; i++) fn(this[i], i, this);
+  };
+
+  function Element(tagName) {
+    const name = String(tagName || '').toUpperCase();
+    this.tagName = name;
+    this.nodeType = 1;
+    this.nodeName = name;
+    this.children = [];
+    this.parentNode = null;
+    this.ownerDocument = null;
+    this.attributes = {};
+    this.innerHTML = '';
+    this.textContent = '';
+    this.srcdoc = '';
+    this.src = '';
+    this.style = {
+      cssText: '',
+      display: 'inline-block',
+      getPropertyValue(n) {
+        return String(n).toLowerCase() === 'display' ? this.display || 'inline-block' : '';
+      },
+    };
+    this.offsetWidth = 1;
+    this.offsetHeight = 1;
+    this.scrollHeight = 1;
+    this.clientWidth = 1;
+    this.clientHeight = 1;
+  }
+  Element.prototype.appendChild = function (child) {
+    child.parentNode = this;
+    child.ownerDocument = this.ownerDocument;
+    this.children.push(child);
+    return child;
+  };
+  Element.prototype.removeChild = function (child) {
+    const i = this.children.indexOf(child);
+    if (i >= 0) { this.children.splice(i, 1); child.parentNode = null; }
+    return child;
+  };
+
+  const ATTR_SELECTOR = new RegExp('^([a-z0-9_-]+)\\[([a-z0-9_-]+)=(["\']?)([^"\'\\]]+)\\3\\]$', 'i');
+
+  function matchesAttributeSelector(el, selector) {
+    const m = selector.match(ATTR_SELECTOR);
+    if (!m) return false;
+    const tag = m[1].toLowerCase();
+    if (tag !== '*' && el.tagName && el.tagName.toLowerCase() !== tag) return false;
+    return el.getAttribute(m[2]) === m[4];
+  }
+
+  function collectMatching(el, matchFn, out) {
+    if (matchFn(el)) out.push(el);
+    if (el.children) for (let i = 0; i < el.children.length; i++) collectMatching(el.children[i], matchFn, out);
+  }
+
+  Element.prototype.querySelectorAll = function (selector) {
+    selector = String(selector || '').toLowerCase();
+    if (selector === '#jsa' && this.ownerDocument && this.ownerDocument.__jsa) {
+      return new NodeList([this.ownerDocument.__jsa]);
+    }
+    if (selector.indexOf('meta[') === 0) {
+      const out = [];
+      if (this.children) for (let i = 0; i < this.children.length; i++) {
+        collectMatching(this.children[i], el => matchesAttributeSelector(el, selector), out);
+      }
+      return new NodeList(out);
+    }
+    return new NodeList([]);
+  };
+  Element.prototype.querySelector = function (selector) {
+    const list = this.querySelectorAll(selector);
+    return list.length ? list[0] : null;
+  };
+  Element.prototype.getAttribute = function (name) { return this.attributes[String(name)] || null; };
+  Element.prototype.setAttribute = function (name, value) { this.attributes[String(name)] = String(value); };
+  Element.prototype.getBoundingClientRect = function () {
+    return { width: 1, height: 1, top: 0, right: 1, bottom: 1, left: 0 };
+  };
+  Element.prototype.addEventListener = function () {};
+  Element.prototype.removeEventListener = function () {};
+  Element.prototype.focus = function () {};
+  Element.prototype.blur = function () {};
+  Element.prototype.cloneNode = function () { return Object.create(this); };
+
+  function HTMLElement() { Element.apply(this, arguments); }
+  HTMLElement.prototype = Object.create(Element.prototype);
+
+  function makeDocument() {
+    const docEl = new Element('html');
+    const head = new Element('head');
+    const body = new Element('body');
+    const doc = {
+      documentElement: docEl, head, body,
+      cookie: '', title: '', referrer: '', URL: 'https://duck.ai/',
+      domain: 'duck.ai', readyState: 'complete',
+      visibilityState: 'visible', hidden: false, defaultView: null, __jsa: null,
+      location: globalThis.__goLocation,
+      createElement(t) { const el = new Element(t); el.ownerDocument = this; return el; },
+      createTextNode: () => ({}),
+      createComment: () => ({}),
+      createEvent: () => ({ initEvent() {} }),
+      dispatchEvent: () => true,
+      addEventListener() {}, removeEventListener() {},
+      querySelectorAll: s => docEl.querySelectorAll(s),
+      querySelector: s => (s === '#jsa' && this.__jsa ? this.__jsa : docEl.querySelector(s)),
+      getElementById: id => (id === 'jsa' && this.__jsa ? this.__jsa : null),
+    };
+    docEl.ownerDocument = doc;
+    head.ownerDocument = doc;
+    body.ownerDocument = doc;
+    docEl.appendChild(head);
+    docEl.appendChild(body);
+    return doc;
+  }
+
+  const doc = makeDocument();
+  const contentDoc = makeDocument();
+
+  const cspMeta = contentDoc.createElement('meta');
+  cspMeta.setAttribute('http-equiv', 'Content-Security-Policy');
+  cspMeta.setAttribute('content', "default-src 'none'; script-src 'unsafe-inline';");
+  contentDoc.head.appendChild(cspMeta);
+
+  const frame = doc.createElement('iframe');
+  frame.setAttribute('id', 'jsa');
+  frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+  frame.style.cssText = 'position: absolute; left: -9999px; top: -9999px;';
+  frame.srcdoc = '<!DOCTYPE html><html><head></head><body></body></html>';
+
+  const contentWin = {
+    TextEncoder: TextEncoderShim,
+    navigator: nav,
+    document: contentDoc,
+    location: { href: 'about:srcdoc', origin: 'null', protocol: 'about:', hostname: '', pathname: 'srcdoc' },
+    btoa: v => globalThis.__goBtoa(v),
+    atob: v => globalThis.__goAtob(v),
+    setTimeout: fn => { if (typeof fn === 'function') fn(); return 0; },
+    clearTimeout() {}, setInterval: () => 0, clearInterval() {},
+    addEventListener() {}, removeEventListener() {}, postMessage() {},
+    getComputedStyle: el => (el && el.style ? el.style : { getPropertyValue: () => '', cssText: '' }),
+    screen: { width: 1920, height: 1080, availWidth: 1920, availHeight: 1040, colorDepth: 24, pixelDepth: 24 },
+    crypto: { subtle: { digest: () => Promise.resolve(new ArrayBuffer(32)) } },
+    performance: { now: () => Date.now() % 1000 + Math.random() },
+    console: { log() {}, warn() {}, error() {}, info() {}, debug() {} },
+  };
+  contentWin.self = contentWin;
+  contentWin.window = contentWin;
+  contentWin.top = globalThis;
+  contentWin.parent = globalThis;
+  contentDoc.defaultView = contentWin;
+  frame.contentDocument = contentDoc;
+  frame.contentWindow = contentWin;
+
+  doc.body.appendChild(frame);
+  doc.__jsa = frame;
+
+  const def = (obj, name, value) =>
+    Object.defineProperty(obj, name, { value, writable: true, configurable: true });
+
+  def(globalThis, 'window', globalThis);
+  def(globalThis, 'self', globalThis);
+  def(globalThis, 'top', globalThis);
+  def(globalThis, 'parent', globalThis);
+  def(globalThis, 'document', doc);
+  def(globalThis, 'location', globalThis.__goLocation);
+  def(globalThis, 'navigator', nav);
+  def(globalThis, 'TextEncoder', TextEncoderShim);
+  def(globalThis, 'Element', Element);
+  def(globalThis, 'HTMLElement', HTMLElement);
+  def(globalThis, 'NodeList', NodeList);
+  def(globalThis, 'btoa', v => globalThis.__goBtoa(v));
+  def(globalThis, 'atob', v => globalThis.__goAtob(v));
+  def(globalThis, 'getComputedStyle', el => (el && el.style ? el.style : { getPropertyValue: () => '', cssText: '' }));
+  def(globalThis, 'setTimeout', fn => { if (typeof fn === 'function') fn(); return 0; });
+  def(globalThis, 'clearTimeout', () => {});
+  def(globalThis, 'setInterval', () => 0);
+  def(globalThis, 'clearInterval', () => {});
+  def(globalThis, 'performance', { now: () => Date.now() % 1000 + Math.random(), timeOrigin: Date.now() - 1000 });
+  def(globalThis, 'crypto', {
+    subtle: { digest: () => Promise.resolve(new ArrayBuffer(32)) },
+    getRandomValues(arr) {
+      for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+      return arr;
+    },
+  });
+  def(globalThis, 'screen', { width: 1920, height: 1080, availWidth: 1920, availHeight: 1040, colorDepth: 24, pixelDepth: 24 });
+  def(globalThis, 'console', { log() {}, warn() {}, error() {}, info() {}, debug() {} });
+  def(globalThis, 'requestAnimationFrame', fn => { if (typeof fn === 'function') fn(0); return 0; });
+  def(globalThis, 'matchMedia', () => ({ matches: false, addListener() {}, removeListener() {} }));
+  def(globalThis, '__DDG_BE_VERSION__', 'dev');
+  def(globalThis, '__DDG_FE_CHAT_HASH__', 'hash');
+}
+
+prelude();
+
+(async () => {
+  try {
+    const result = await new Function(`return (${source})`)();
+    process.stdout.write(JSON.stringify(result));
+  } catch (e) {
+    process.stdout.write(JSON.stringify({ __error: String((e && e.stack) || e) }));
+  }
+})();

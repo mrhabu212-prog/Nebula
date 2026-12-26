@@ -1,0 +1,17 @@
+NEBULA AI WEBSITE - UPLOAD
+
+1. Open your hosting File Manager.
+2. Open the htdocs directory.
+3. Upload this ZIP and extract it directly inside htdocs.
+4. Confirm index.php is directly inside htdocs (not inside another folder).
+5. Keep api.php, .htaccess, bin/ and lib/ alongside index.php.
+6. Visit your domain and test the interface.
+
+Expected structure:
+htdocs/index.php
+htdocs/api.php
+htdocs/.htaccess
+htdocs/bin/solver.js
+htdocs/lib/DuckAI.php
+
+Note: the website interface can load independently, but AI replies require the hosting provider to support PHP cURL and the backend's Node.js solver execution (or a configured remote solver). Shared free hosting may disable these capabilities.
